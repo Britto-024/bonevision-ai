@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: bonevision
+      POSTGRES_PASSWORD: bonevision_secret
+      POSTGRES_DB: bonevision
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bonevision"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://bonevision:bonevision_secret@db:5432/bonevision
+      REDIS_URL: redis://redis:6379
+      SECRET_KEY: super-secret-key-change-in-production
+      UPLOAD_DIR: /app/uploads
+      REPORT_DIR: /app/reports
+    volumes:
+      - ./uploads:/app/uploads
+      - ./reports:/app/reports
+      - ./weights:/app/weights
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

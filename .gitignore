@@ -1,0 +1,31 @@
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Dependencies
+node_modules/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database and Uploads
+*.db
+*.sqlite3
+uploads/
+reports/
+weights/
+
+# Logs and Caches
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+.npm/
+dist/
+build/
+.DS_Store
